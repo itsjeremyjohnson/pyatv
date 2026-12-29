@@ -27,6 +27,13 @@ classifiers = [
 ]
 dynamic = ["version", "dependencies"]
 
+[project.optional-dependencies]
+# Used by pyatv/support/screen.py, which also needs pymobiledevice3 as a program
+screen = [
+    "pillow>=11.0",
+    "pyobjc-framework-Vision>=11.0; sys_platform == 'darwin'",
+]
+
 [project.urls]
 "Homepage" = "https://pyatv.dev"
 "Repository" = "https://github.com/postlund/pyatv"
@@ -67,6 +74,7 @@ module = [
     "miniaudio",
     "audio_metadata",
     "srptools",
+    "Vision",
 ]
 ignore_missing_imports = true
 
