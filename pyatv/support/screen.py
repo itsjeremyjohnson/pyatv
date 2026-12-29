@@ -34,6 +34,8 @@ BANNER = (0.62, 0.16)
 CAPTION = 0.08
 # Time for the focus animation to finish
 SETTLE = 1.0
+# Reading takes 0.1 seconds, or a few seconds the first time
+READ_TIMEOUT = 20.0
 
 
 class ScreenError(Exception):
@@ -332,11 +334,15 @@ async def select_item(
         await asyncio.sleep(settle)
 
     async def _read(image: Image.Image) -> Sequence[Text]:
-        # Vision has been seen to stall for more than a minute, mostly on first use
-        try:
-            return await asyncio.wait_for(asyncio.to_thread(read, image), 60)
-        except asyncio.TimeoutError as ex:
-            raise ScreenError("Reading the screen took too long. Try again.") from ex
+        # A Vision request sometimes never answers, while the next one does
+        for _ in range(3):
+            try:
+                return await asyncio.wait_for(
+                    asyncio.to_thread(read, image), READ_TIMEOUT
+                )
+            except asyncio.TimeoutError:
+                pass
+        raise ScreenError("Reading the screen took too long. Try again.")
 
     before = await capture()
     texts = await _read(before)

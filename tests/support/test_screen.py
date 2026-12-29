@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import stat
 import sys
+import time
 
 import pytest
 
@@ -221,6 +222,20 @@ async def test_stops_when_whole_screen_changes():
 
 async def _set(tv, name, value):
     setattr(tv, name, value)
+
+
+async def test_reads_again_when_reading_stalls(monkeypatch):
+    monkeypatch.setattr(screen, "READ_TIMEOUT", 0.1)
+    tv = FakeScreen(PROFILES, focus=2)
+    stalls = [0.5]
+
+    def _read(image):
+        if stalls:
+            time.sleep(stalls.pop())
+        return tv.read(image)
+
+    await tv.choose("Maple", _read)
+    assert tv.selected == "Maple"
 
 
 async def test_reports_select_without_effect():
